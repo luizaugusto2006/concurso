@@ -128,6 +128,9 @@ MATERIAIS = [
             {"slug": "modelos", "nome": "Modelos e Entrevista", "icone": "📄",
              "arquivo": "08_Modelos_e_Entrevista.md",
              "resumo": "CV, STAR, README, dicionário de dados e perguntas técnicas."},
+            {"slug": "ferramentas", "nome": "Onde Praticar", "icone": "🛠️",
+             "arquivo": "09_Ferramentas_Praticar.md",
+             "resumo": "Sites e apps para simular SQL, Power BI, Excel, Python no celular/PC."},
         ],
     },
 ]
