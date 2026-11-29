@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ materia.nome }}{% endblock %}
 {% block content %}
-<nav class="crumb"><a href="/">Início</a> <span>›</span> {{ materia.nome }}</nav>
+<nav class="crumb"><a href="/">Início</a> <span>›</span> <a href="/{{ concurso.slug }}/">{{ concurso.nome }}</a> <span>›</span> {{ materia.nome }}</nav>
 <header class="page-head">
   <span class="page-icon">{{ materia.icone }}</span>
   <div>
@@ -11,7 +11,7 @@
 </header>
 <div class="file-list">
   {% for a in arquivos %}
-  <a class="file-row" href="/materia/{{ materia.folder }}/{{ a.arquivo }}/">
+  <a class="file-row" href="/{{ concurso.slug }}/materia/{{ materia.folder }}/{{ a.arquivo }}/">
     <span class="file-badge">MD</span>
     <span class="file-name">{{ a.nome }}</span>
     <span class="file-go">abrir →</span>

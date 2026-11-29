@@ -21,54 +21,9 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 MD_EXTS = ["tables", "toc", "fenced_code", "sane_lists", "nl2br"]
 
 # ---------------------------------------------------------------------------
-# Concursos exibidos nos cards da home. Para adicionar: nova entrada aqui +
-# (opcional) pasta de matérias. Cards clicáveis abrem o plano de estudo.
+# Matérias por concurso. base_dir: relativo à raiz do repo ("" = raiz).
 # ---------------------------------------------------------------------------
-CONCURSOS = [
-    {
-        "slug": "soldado-pmerj",
-        "nome": "Soldado PMERJ",
-        "status": "ativo",
-        "tag": "2026",
-        "descricao": "Material completo: resumos, exercícios resolvidos, "
-                     "simulados e audiobooks.",
-        "tem_conteudo": True,
-    },
-    {
-        "slug": "bombeiro",
-        "nome": "Bombeiro",
-        "status": "em-breve",
-        "tag": "em breve",
-        "descricao": "Preparação em andamento.",
-        "tem_conteudo": False,
-    },
-    {
-        "slug": "policial-civil",
-        "nome": "Polícia Civil",
-        "status": "em-breve",
-        "tag": "em breve",
-        "descricao": "Preparação em andamento.",
-        "tem_conteudo": False,
-    },
-    {
-        "slug": "prf",
-        "nome": "PRF",
-        "status": "em-breve",
-        "tag": "em breve",
-        "descricao": "Polícia Rodoviária Federal — em breve.",
-        "tem_conteudo": False,
-    },
-    {
-        "slug": "pf",
-        "nome": "PF",
-        "status": "em-breve",
-        "tag": "em breve",
-        "descricao": "Polícia Federal — em breve.",
-        "tem_conteudo": False,
-    },
-]
-
-MATERIAS = [
+MATERIAS_PMERJ = [
     {"folder": "01_Lingua_Portuguesa", "nome": "Língua Portuguesa", "icone": "✍️",
      "resumo": "Sintaxe, concordância, crase, modalização e interpretação."},
     {"folder": "02_Matematica", "nome": "Matemática", "icone": "📐",
@@ -91,7 +46,163 @@ MATERIAS = [
      "resumo": "Síndromes, triagem, imobilização e atendimento de urgência."},
 ]
 
-MATERIAS_MAP = {m["folder"]: m for m in MATERIAS}
+MATERIAS_BOMBEIRO = [
+    {"folder": "01_Lingua_Portuguesa", "nome": "Língua Portuguesa", "icone": "✍️",
+     "resumo": "Interpretação, gramática e redação oficial."},
+    {"folder": "02_Matematica_RLM", "nome": "Matemática e RLM", "icone": "📐",
+     "resumo": "Cálculos, proporção, lógica e problemas."},
+    {"folder": "03_Direito_Constitucional", "nome": "Direito Constitucional", "icone": "⚖️",
+     "resumo": "Direitos fundamentais, organização do Estado e segurança pública."},
+    {"folder": "04_Direito_Penal_Militar", "nome": "Direito Penal e Militar", "icone": "🔨",
+     "resumo": "Crimes, penas, CPM e procedimento militar."},
+    {"folder": "05_Legislacao_Bombeiro", "nome": "Legislação Bombeiro Militar", "icone": "🚒",
+     "resumo": "Organização, hierarquia, ética e legislação CBM."},
+    {"folder": "06_Primeiros_Socorros_Combate", "nome": "Primeiros Socorros e Combate a Incêndio", "icone": "🧯",
+     "resumo": "APH, triagem, incêndio, salvamento e prevenção."},
+    {"folder": "07_Atualidades_Informatica", "nome": "Atualidades e Informática", "icone": "💻",
+     "resumo": "Temas atuais, cidadania, Windows, Office e segurança digital."},
+]
+
+MATERIAS_PC = [
+    {"folder": "01_Lingua_Portuguesa", "nome": "Língua Portuguesa", "icone": "✍️",
+     "resumo": "Interpretação, gramática e redação."},
+    {"folder": "02_Raciocinio_Logico", "nome": "Raciocínio Lógico", "icone": "🧩",
+     "resumo": "Proposições, lógica, conjuntos e problemas."},
+    {"folder": "03_Informatica", "nome": "Informática", "icone": "💻",
+     "resumo": "Sistemas, redes, segurança e ferramentas."},
+    {"folder": "04_Direito_Constitucional", "nome": "Direito Constitucional", "icone": "⚖️",
+     "resumo": "CF/88, direitos fundamentais e poderes."},
+    {"folder": "05_Direito_Administrativo", "nome": "Direito Administrativo", "icone": "🏛️",
+     "resumo": "Atos, agentes, poderes e improbidade."},
+    {"folder": "06_Direito_Penal", "nome": "Direito Penal", "icone": "🔨",
+     "resumo": "Parte geral e crimes em espécie."},
+    {"folder": "07_Direito_Processual_Penal", "nome": "Direito Processual Penal", "icone": "📜",
+     "resumo": "Inquérito, ação penal, provas e prisões."},
+    {"folder": "08_Legislacao_Especial", "nome": "Legislação Especial", "icone": "🚔",
+     "resumo": "Drogas, armas, crimes hediondos, Maria da Penha e ECA."},
+]
+
+MATERIAS_PRF_MEDIO = [
+    {"folder": "01_Lingua_Portuguesa", "nome": "Língua Portuguesa", "icone": "✍️",
+     "resumo": "Interpretação, gramática e texto oficial."},
+    {"folder": "02_Matematica_RLM", "nome": "Matemática e RLM", "icone": "📐",
+     "resumo": "Cálculos, proporções, lógica e conjuntos."},
+    {"folder": "03_Informatica", "nome": "Informática", "icone": "💻",
+     "resumo": "Windows, Office, redes e segurança."},
+    {"folder": "04_Etica_Cidadania", "nome": "Ética e Cidadania", "icone": "🤝",
+     "resumo": "Ética no serviço público e direitos do cidadão."},
+    {"folder": "05_Legislacao_Transito", "nome": "Legislação de Trânsito (CTB)", "icone": "🚦",
+     "resumo": "CTB, infrações, crimes de trânsito e normas."},
+    {"folder": "06_Direito_Constitucional_Administrativo", "nome": "Noções de Dir. Constitucional e Administrativo", "icone": "⚖️",
+     "resumo": "CF/88, organização do Estado e atos administrativos."},
+]
+
+MATERIAS_PRF_SUPERIOR = [
+    {"folder": "01_Lingua_Portuguesa", "nome": "Língua Portuguesa", "icone": "✍️",
+     "resumo": "Interpretação, gramática e coesão."},
+    {"folder": "02_Raciocinio_Logico_Matematica", "nome": "Raciocínio Lógico-Matemático", "icone": "📐",
+     "resumo": "Lógica, estatística e matemática."},
+    {"folder": "03_Informatica", "nome": "Informática", "icone": "💻",
+     "resumo": "Sistemas, redes, segurança e dados."},
+    {"folder": "04_Fisica_Etica_Geopolitica", "nome": "Física, Ética e Geopolítica", "icone": "🌎",
+     "resumo": "Física aplicada, ética no serviço público e geopolítica."},
+    {"folder": "05_Legislacao_Transito", "nome": "Legislação de Trânsito", "icone": "🚦",
+     "resumo": "CTB, resoluções e crimes de trânsito."},
+    {"folder": "06_Direito_Administrativo", "nome": "Direito Administrativo", "icone": "🏛️",
+     "resumo": "Atos, poderes, licitações e responsabilidade."},
+    {"folder": "07_Direito_Constitucional", "nome": "Direito Constitucional", "icone": "⚖️",
+     "resumo": "CF/88, direitos fundamentais e controle."},
+    {"folder": "08_Direito_Penal_Processual", "nome": "Direito Penal e Processual Penal", "icone": "🔨",
+     "resumo": "Crimes, inquérito, ação penal e prisões."},
+    {"folder": "09_Legislacao_Especial_Direitos_Humanos", "nome": "Legislação Especial e Direitos Humanos", "icone": "📜",
+     "resumo": "Drogas, desarmamento, abusos e direitos humanos."},
+]
+
+MATERIAS_PF = [
+    {"folder": "01_Lingua_Portuguesa", "nome": "Língua Portuguesa", "icone": "✍️",
+     "resumo": "Interpretação, gramática e texto."},
+    {"folder": "02_Raciocinio_Logico", "nome": "Raciocínio Lógico", "icone": "🧩",
+     "resumo": "Proposições, argumentos e conjuntos."},
+    {"folder": "03_Informatica", "nome": "Informática", "icone": "💻",
+     "resumo": "Segurança, redes, banco de dados e nuvem."},
+    {"folder": "04_Direito_Administrativo", "nome": "Direito Administrativo", "icone": "🏛️",
+     "resumo": "Atos, poderes, licitações e agentes."},
+    {"folder": "05_Direito_Constitucional", "nome": "Direito Constitucional", "icone": "⚖️",
+     "resumo": "CF/88, direitos e organização do Estado."},
+    {"folder": "06_Direito_Penal", "nome": "Direito Penal", "icone": "🔨",
+     "resumo": "Parte geral e crimes em espécie."},
+    {"folder": "07_Direito_Processual_Penal", "nome": "Direito Processual Penal", "icone": "📜",
+     "resumo": "Inquérito, provas, prisões e ação penal."},
+    {"folder": "08_Legislacao_Especial", "nome": "Legislação Especial", "icone": "🚔",
+     "resumo": "Drogas, lavagem, armas, organizações criminosas e terrorismo."},
+    {"folder": "09_Contabilidade", "nome": "Contabilidade Geral", "icone": "📊",
+     "resumo": "Patrimônio, demonstrações e análise."},
+]
+
+CONCURSOS = [
+    {
+        "slug": "soldado-pmerj",
+        "nome": "Soldado PMERJ",
+        "status": "ativo",
+        "tag": "2026",
+        "descricao": "Material completo: resumos, exercícios resolvidos, simulados e audiobooks.",
+        "tem_conteudo": True,
+        "base_dir": "",
+        "materias": MATERIAS_PMERJ,
+    },
+    {
+        "slug": "bombeiro",
+        "nome": "Bombeiro",
+        "status": "ativo",
+        "tag": "novo",
+        "descricao": "Material de estudo para concurso de Bombeiro Militar.",
+        "tem_conteudo": True,
+        "base_dir": "concursos/bombeiro",
+        "materias": MATERIAS_BOMBEIRO,
+    },
+    {
+        "slug": "policial-civil",
+        "nome": "Polícia Civil",
+        "status": "ativo",
+        "tag": "novo",
+        "descricao": "Material para cargos de Polícia Civil (nível médio/superior).",
+        "tem_conteudo": True,
+        "base_dir": "concursos/policial-civil",
+        "materias": MATERIAS_PC,
+    },
+    {
+        "slug": "prf-nivel-medio",
+        "nome": "PRF — Nível Médio",
+        "status": "ativo",
+        "tag": "novo",
+        "descricao": "Polícia Rodoviária Federal — cargo de nível médio.",
+        "tem_conteudo": True,
+        "base_dir": "concursos/prf-nivel-medio",
+        "materias": MATERIAS_PRF_MEDIO,
+    },
+    {
+        "slug": "prf-nivel-superior",
+        "nome": "PRF — Nível Superior",
+        "status": "ativo",
+        "tag": "novo",
+        "descricao": "Polícia Rodoviária Federal — cargo de nível superior (Policial).",
+        "tem_conteudo": True,
+        "base_dir": "concursos/prf-nivel-superior",
+        "materias": MATERIAS_PRF_SUPERIOR,
+    },
+    {
+        "slug": "pf",
+        "nome": "PF",
+        "status": "ativo",
+        "tag": "novo",
+        "descricao": "Polícia Federal — material base para cargos policiais.",
+        "tem_conteudo": True,
+        "base_dir": "concursos/pf",
+        "materias": MATERIAS_PF,
+    },
+]
+
+CONCURSOS_MAP = {c["slug"]: c for c in CONCURSOS}
 
 # ---------------------------------------------------------------------------
 # Material de estudo por vaga/área (conteúdo + links + modelos).
@@ -195,8 +306,16 @@ def _titulo_arquivo(stem: str) -> str:
     return acentos.get(nome, nome.title())
 
 
-def _arquivos_materia(folder: str) -> list[dict]:
-    pasta = MATERIAIS_DIR / folder
+def _resolve_dir(concurso: dict, folder: str = "") -> Path:
+    base = (MATERIAIS_DIR / concurso.get("base_dir", "")).resolve()
+    alvo = (base / folder).resolve() if folder else base
+    if not str(alvo).startswith(str(MATERIAIS_DIR.resolve())):
+        abort(404)
+    return alvo
+
+
+def _arquivos_materia(concurso: dict, folder: str) -> list[dict]:
+    pasta = _resolve_dir(concurso, folder)
     if not pasta.is_dir():
         return []
     itens = []
@@ -209,8 +328,7 @@ def _arquivos_materia(folder: str) -> list[dict]:
     return itens
 
 
-def _ler_markdown(rel: str) -> tuple[str, str]:
-    alvo = (MATERIAIS_DIR / rel).resolve()
+def _ler_markdown_arquivo(alvo: Path) -> tuple[str, str]:
     if not str(alvo).startswith(str(MATERIAIS_DIR.resolve())) or not alvo.is_file():
         abort(404)
     texto = alvo.read_text(encoding="utf-8")
@@ -222,10 +340,14 @@ def _ler_markdown(rel: str) -> tuple[str, str]:
     return titulo, html
 
 
-def _cards_materias() -> list[dict]:
+def _ler_markdown(rel: str) -> tuple[str, str]:
+    return _ler_markdown_arquivo((MATERIAIS_DIR / rel).resolve())
+
+
+def _cards_materias(concurso: dict) -> list[dict]:
     cards = []
-    for m in MATERIAS:
-        arqs = _arquivos_materia(m["folder"])
+    for m in concurso.get("materias", []):
+        arqs = _arquivos_materia(concurso, m["folder"])
         cards.append({**m, "arquivos": arqs, "n_arquivos": len(arqs)})
     return cards
 
@@ -241,59 +363,88 @@ def index():
 @app.route("/<slug>/")
 def concurso(slug: str):
     """Plano de estudo do concurso (cards de matérias ou 'em breve')."""
-    c = next((x for x in CONCURSOS if x["slug"] == slug), None)
+    c = CONCURSOS_MAP.get(slug)
     if c is None:
         abort(404)
-    cards = _cards_materias() if c.get("tem_conteudo") else []
+    cards = _cards_materias(c) if c.get("tem_conteudo") else []
     return render_template("concurso.html", concurso=c, cards=cards,
                            concursos=CONCURSOS)
 
 
+# compat: rotas antigas do PMERJ
 @app.route("/materia/<folder>/")
-def materia(folder: str):
-    if folder not in MATERIAS_MAP:
+def materia_legacy(folder: str):
+    c = CONCURSOS_MAP["soldado-pmerj"]
+    if folder not in {m["folder"] for m in c["materias"]}:
         abort(404)
-    m = MATERIAS_MAP[folder]
-    arqs = _arquivos_materia(folder)
-    if not arqs:
-        abort(404)
-    return render_template("materia.html", materia=m, arquivos=arqs,
-                           concursos=CONCURSOS)
+    return materia(c["slug"], folder)
 
 
 @app.route("/materia/<folder>/<arquivo>/")
-def pagina(folder: str, arquivo: str):
-    if folder not in MATERIAS_MAP or not re.fullmatch(r"[A-Za-z0-9_\-]+", arquivo):
+def pagina_legacy(folder: str, arquivo: str):
+    c = CONCURSOS_MAP["soldado-pmerj"]
+    if folder not in {m["folder"] for m in c["materias"]}:
         abort(404)
-    rel = f"{folder}/{arquivo}.md"
-    titulo, html = _ler_markdown(rel)
-    m = MATERIAS_MAP[folder]
-    arqs = _arquivos_materia(folder)
+    return pagina(c["slug"], folder, arquivo)
+
+
+@app.route("/<slug>/materia/<folder>/")
+def materia(slug: str, folder: str):
+    c = CONCURSOS_MAP.get(slug)
+    if c is None:
+        abort(404)
+    mapa = {m["folder"]: m for m in c.get("materias", [])}
+    if folder not in mapa:
+        abort(404)
+    m = mapa[folder]
+    arqs = _arquivos_materia(c, folder)
+    if not arqs:
+        abort(404)
+    return render_template("materia.html", concurso=c, materia=m, arquivos=arqs,
+                           concursos=CONCURSOS)
+
+
+@app.route("/<slug>/materia/<folder>/<arquivo>/")
+def pagina(slug: str, folder: str, arquivo: str):
+    c = CONCURSOS_MAP.get(slug)
+    if c is None or not re.fullmatch(r"[A-Za-z0-9_\-]+", arquivo):
+        abort(404)
+    mapa = {m["folder"]: m for m in c.get("materias", [])}
+    if folder not in mapa:
+        abort(404)
+    m = mapa[folder]
+    base = _resolve_dir(c)
+    alvo = (base / folder / f"{arquivo}.md").resolve()
+    titulo, html = _ler_markdown_arquivo(alvo)
+    arqs = _arquivos_materia(c, folder)
     idx = next((i for i, a in enumerate(arqs) if a["arquivo"] == arquivo), None)
     anterior = arqs[idx - 1] if idx is not None and idx > 0 else None
     proximo = (arqs[idx + 1]
                if idx is not None and idx + 1 < len(arqs) else None)
-    return render_template("pagina.html", materia=m, titulo=titulo, html=html,
-                           arquivo=arquivo, anterior=anterior, proximo=proximo,
-                           concursos=CONCURSOS)
+    return render_template("pagina.html", concurso=c, materia=m, titulo=titulo,
+                           html=html, arquivo=arquivo, anterior=anterior,
+                           proximo=proximo, concursos=CONCURSOS)
 
 
 @app.route("/audiobooks/")
 def audiobooks():
     grupos = []
-    for m in MATERIAS:
-        pasta = AUDIO_DIR / m["folder"]
-        if not pasta.is_dir():
-            continue
-        faixas = []
-        for f in sorted(pasta.glob("*.mp3")):
-            faixas.append({
-                "nome": f.stem.replace("_", " "),
-                "url": f"/audio/{m['folder']}/{f.name}",
-                "tamanho": f.stat().st_size,
-            })
-        if faixas:
-            grupos.append({"materia": m, "faixas": faixas})
+    for c in CONCURSOS:
+        for m in c.get("materias", []):
+            candidatos = [AUDIO_DIR / m["folder"], AUDIO_DIR / c["slug"] / m["folder"]]
+            pasta = next((p for p in candidatos if p.is_dir()), None)
+            if pasta is None:
+                continue
+            faixas = []
+            for f in sorted(pasta.glob("*.mp3")):
+                rel = f.relative_to(AUDIO_DIR).as_posix()
+                faixas.append({
+                    "nome": f.stem.replace("_", " "),
+                    "url": f"/audio/{rel}",
+                    "tamanho": f.stat().st_size,
+                })
+            if faixas:
+                grupos.append({"materia": m, "concurso": c, "faixas": faixas})
     return render_template("audiobooks.html", grupos=grupos,
                            concursos=CONCURSOS)
 

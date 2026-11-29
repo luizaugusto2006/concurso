@@ -3,7 +3,8 @@
 {% block content %}
 <nav class="crumb">
   <a href="/">Início</a> <span>›</span>
-  <a href="/materia/{{ materia.folder }}/">{{ materia.nome }}</a> <span>›</span>
+  <a href="/{{ concurso.slug }}/">{{ concurso.nome }}</a> <span>›</span>
+  <a href="/{{ concurso.slug }}/materia/{{ materia.folder }}/">{{ materia.nome }}</a> <span>›</span>
   {{ titulo }}
 </nav>
 <article class="prose">
@@ -11,12 +12,12 @@
 </article>
 <nav class="pager">
   {% if anterior %}
-  <a class="pager-link" href="/materia/{{ materia.folder }}/{{ anterior.arquivo }}/">
+  <a class="pager-link" href="/{{ concurso.slug }}/materia/{{ materia.folder }}/{{ anterior.arquivo }}/">
     <span>← Anterior</span><b>{{ anterior.nome }}</b>
   </a>
   {% else %}<span></span>{% endif %}
   {% if proximo %}
-  <a class="pager-link next" href="/materia/{{ materia.folder }}/{{ proximo.arquivo }}/">
+  <a class="pager-link next" href="/{{ concurso.slug }}/materia/{{ materia.folder }}/{{ proximo.arquivo }}/">
     <span>Próximo →</span><b>{{ proximo.nome }}</b>
   </a>
   {% endif %}

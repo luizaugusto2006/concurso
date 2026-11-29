@@ -18,7 +18,7 @@
 <h2 class="section-title" id="materias">Matérias</h2>
 <div class="grid">
   {% for c in cards %}
-  <a class="card" href="/materia/{{ c.folder }}/">
+  <a class="card" href="/{{ concurso.slug }}/materia/{{ c.folder }}/">
     <div class="card-icon">{{ c.icone }}</div>
     <h3>{{ c.nome }}</h3>
     <p>{{ c.resumo }}</p>
