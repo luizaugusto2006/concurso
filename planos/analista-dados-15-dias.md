@@ -4,6 +4,8 @@
 > **Carga sugerida:** 2h30–3h por dia · **Nível:** para quem JÁ tem base em Excel/dados
 > **Objetivo:** chegar pronto para os testes online e a entrevista técnica em 15 dias
 
+> 📚 **Material completo:** [conteúdo, links e modelos por tema](/material/analista-dados/) — use junto com este cronograma.
+
 ## ⚡ Estratégia
 
 Você não vai aprender tudo do zero — vai **focar no que cai e no que a vaga usa**: SQL, Power BI, noções ágeis e entrevista. Cada dia tem bloco teórico (40 min) + prática (1h+) + inglês (20 min).

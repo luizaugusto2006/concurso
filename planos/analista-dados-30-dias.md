@@ -4,6 +4,8 @@
 > **Carga sugerida:** 2h por dia · **Nível:** do intermediário ao pronto
 > **Ferramentas-chave da vaga:** SQL · Power BI (Power Query, Power Pivot, DAX) · Excel · Metodologias ágeis (Scrum/Kanban) · Inglês (desejável B1)
 
+> 📚 **Material completo:** [conteúdo, links e modelos por tema](/material/analista-dados/) — SQL, Power BI, Excel, Python, estatística, ágil, inglês e modelos de entrevista.
+
 ## 🎯 O que a vaga pede × onde você estuda
 
 | Requisito da vaga | Semana do plano |

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ material.nome }}{% endblock %}
+{% block content %}
+<nav class="crumb">
+  <a href="/">Início</a> <span>›</span>
+  <a href="/material/">Material de Estudo</a> <span>›</span>
+  {{ material.nome }}
+</nav>
+<header class="page-head">
+  <span class="page-icon">📚</span>
+  <div>
+    <h1>{{ material.nome }}</h1>
+    <p class="card-vaga">{{ material.vaga }}</p>
+    <p>{{ material.descricao }}</p>
+  </div>
+</header>
+
+<div class="grid">
+  {% for t in material.topicos %}
+  <a class="card" href="/material/{{ material.slug }}/{{ t.slug }}/">
+    <div class="card-icon">{{ t.icone }}</div>
+    <h3>{{ t.nome }}</h3>
+    <p>{{ t.resumo }}</p>
+    <span class="card-meta">estudar →</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

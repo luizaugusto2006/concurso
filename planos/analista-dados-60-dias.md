@@ -4,6 +4,8 @@
 > **Carga sugerida:** 1h30 por dia · **Nível:** do zero ao pronto
 > **Para quem:** nunca trabalhou com dados ou quer trocar de área — quer uma base sólida e portfólio de verdade
 
+> 📚 **Material completo:** [conteúdo, links e modelos por tema](/material/analista-dados/) — acompanhe cada semana com o material correspondente.
+
 ## 🎯 Mapa geral (12 semanas)
 
 | Semanas | Tema | Entrega |

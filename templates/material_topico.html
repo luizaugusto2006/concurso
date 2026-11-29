@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<nav class="crumb">
+  <a href="/">Início</a> <span>›</span>
+  <a href="/material/">Material</a> <span>›</span>
+  <a href="/material/{{ material.slug }}/">{{ material.nome }}</a> <span>›</span>
+  {{ topico.nome }}
+</nav>
+
+<article class="prose">
+  {{ html | safe }}
+</article>
+
+<nav class="pager">
+  {% if anterior %}
+  <a class="pager-link" href="/material/{{ material.slug }}/{{ anterior.slug }}/">
+    <span>← Anterior</span><b>{{ anterior.nome }}</b>
+  </a>
+  {% else %}<span></span>{% endif %}
+  {% if proximo %}
+  <a class="pager-link next" href="/material/{{ material.slug }}/{{ proximo.slug }}/">
+    <span>Próximo →</span><b>{{ proximo.nome }}</b>
+  </a>
+  {% endif %}
+</nav>
+{% endblock %}

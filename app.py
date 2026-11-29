@@ -94,6 +94,46 @@ MATERIAS = [
 MATERIAS_MAP = {m["folder"]: m for m in MATERIAS}
 
 # ---------------------------------------------------------------------------
+# Material de estudo por vaga/área (conteúdo + links + modelos).
+# Para adicionar: crie .md em material/<slug>/ e registre aqui.
+# ---------------------------------------------------------------------------
+MATERIAIS = [
+    {
+        "slug": "analista-dados",
+        "nome": "Analista de Dados",
+        "vaga": "Michelin · Manaus (AM)",
+        "descricao": "Conteúdo, links e modelos para a vaga de Analista de Dados: SQL, Power BI, Excel, Python, estatística, ágil, inglês e entrevista.",
+        "topicos": [
+            {"slug": "sql", "nome": "SQL", "icone": "🗄️",
+             "arquivo": "01_SQL.md",
+             "resumo": "SELECT, JOINs, agregações, CTEs e consultas-modelo."},
+            {"slug": "power-bi", "nome": "Power BI", "icone": "📊",
+             "arquivo": "02_Power_BI.md",
+             "resumo": "Power Query, modelagem, DAX e layout de dashboard."},
+            {"slug": "excel", "nome": "Excel Avançado", "icone": "📗",
+             "arquivo": "03_Excel_avancado.md",
+             "resumo": "Fórmulas, tabela dinâmica, Power Query e Power Pivot."},
+            {"slug": "python", "nome": "Python para Dados", "icone": "🐍",
+             "arquivo": "04_Python_para_Dados.md",
+             "resumo": "pandas, limpeza de dados, análise e gráficos."},
+            {"slug": "estatistica", "nome": "Estatística", "icone": "📈",
+             "arquivo": "05_Estatistica.md",
+             "resumo": "Média, desvio, correlação, regressão e KPIs."},
+            {"slug": "agil", "nome": "Ágil (Scrum/Kanban)", "icone": "🔁",
+             "arquivo": "06_Agil_Scrum_Kanban.md",
+             "resumo": "Scrum, Kanban, cerimônias e priorização."},
+            {"slug": "ingles", "nome": "Inglês Técnico", "icone": "🌐",
+             "arquivo": "07_Ingles_Tecnico.md",
+             "resumo": "Vocabulário, gramática de teste e frases de entrevista."},
+            {"slug": "modelos", "nome": "Modelos e Entrevista", "icone": "📄",
+             "arquivo": "08_Modelos_e_Entrevista.md",
+             "resumo": "CV, STAR, README, dicionário de dados e perguntas técnicas."},
+        ],
+    },
+]
+MATERIAIS_MAP = {m["slug"]: m for m in MATERIAIS}
+
+# ---------------------------------------------------------------------------
 # Planos de estudo — para adicionar um novo plano: crie o .md em planos/ e
 # adicione uma entrada aqui. A seção /planos/ lista tudo automaticamente.
 # ---------------------------------------------------------------------------
@@ -256,6 +296,42 @@ def plano(slug: str):
     titulo, html = _ler_markdown(f"planos/{item['arquivo']}")
     return render_template("plano.html", plano=item, titulo=titulo, html=html,
                            planos=PLANOS, concursos=CONCURSOS)
+
+
+# ---------------------------------------------------------------------------
+# Material de estudo (conteúdo + links + modelos)
+# ---------------------------------------------------------------------------
+@app.route("/material/")
+def material_index():
+    return render_template("material_index.html", materiais=MATERIAIS,
+                           concursos=CONCURSOS)
+
+
+@app.route("/material/<vaga>/")
+def material_vaga(vaga: str):
+    mat = MATERIAIS_MAP.get(vaga)
+    if mat is None:
+        abort(404)
+    return render_template("material_topicos.html", material=mat,
+                           concursos=CONCURSOS)
+
+
+@app.route("/material/<vaga>/<topico>/")
+def material_topico(vaga: str, topico: str):
+    mat = MATERIAIS_MAP.get(vaga)
+    if mat is None:
+        abort(404)
+    t = next((x for x in mat["topicos"] if x["slug"] == topico), None)
+    if t is None:
+        abort(404)
+    titulo, html = _ler_markdown(f"material/{vaga}/{t['arquivo']}")
+    idx = next((i for i, x in enumerate(mat["topicos"]) if x["slug"] == topico), None)
+    anterior = mat["topicos"][idx - 1] if idx is not None and idx > 0 else None
+    proximo = (mat["topicos"][idx + 1]
+               if idx is not None and idx + 1 < len(mat["topicos"]) else None)
+    return render_template("material_topico.html", material=mat, topico=t,
+                           titulo=titulo, html=html, anterior=anterior,
+                           proximo=proximo, concursos=CONCURSOS)
 
 
 @app.route("/audio/<path:nome>")
