@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Material de Estudo{% endblock %} · Concurso PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="hamburger" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <a class="brand" href="/">
+    <span class="brand-mark">◆</span>
+    <span class="brand-text">CONCURSO<span class="brand-accent">//</span>PM</span>
+  </a>
+  <nav class="top-links">
+    <a href="/">Início</a>
+    <a href="/audiobooks/">Audiobooks</a>
+  </nav>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Menu lateral">
+  <div class="drawer-head">
+    <span class="drawer-logo">◆ CONCURSO<span class="brand-accent">//</span>PM</span>
+    <button class="drawer-close" id="closeBtn" aria-label="Fechar menu">✕</button>
+  </div>
+
+  <nav class="drawer-nav">
+    <p class="drawer-label">Navegação</p>
+    <a href="/" class="drawer-link">🏠 Início</a>
+    <a href="/audiobooks/" class="drawer-link">🎧 Audiobooks</a>
+
+    <p class="drawer-label">Matérias</p>
+    {% for c in [
+      ("01_Lingua_Portuguesa", "Língua Portuguesa"),
+      ("02_Matematica", "Matemática"),
+      ("03_Raciocinio_Logico", "Raciocínio Lógico"),
+      ("04_Direito_Constitucional", "Direito Constitucional"),
+      ("05_Direito_Administrativo", "Direito Administrativo"),
+      ("06_Direito_Penal", "Direito Penal"),
+      ("07_Atualidades_Cidadania", "Atualidades e Cidadania"),
+      ("08_Informatica", "Informática"),
+      ("09_PM_Conhecimentos_Institucionais", "Institucionais PM"),
+      ("10_Primeiros_Socorros", "Primeiros Socorros") ] %}
+    <a href="/materia/{{ c[0] }}/" class="drawer-link drawer-sub">{{ c[1] }}</a>
+    {% endfor %}
+
+    <p class="drawer-label">Concursos</p>
+    {% for con in concursos %}
+      {% if con.status == "ativo" %}
+      <a href="/" class="drawer-link drawer-concurso ativo">
+        <span>{{ con.nome }}</span><span class="badge badge-on">{{ con.tag }}</span>
+      </a>
+      {% else %}
+      <span class="drawer-link drawer-concurso off">
+        <span>{{ con.nome }}</span><span class="badge badge-off">{{ con.tag }}</span>
+      </span>
+      {% endif %}
+    {% endfor %}
+  </nav>
+
+  <p class="drawer-foot">Material atualizado via git · 2026</p>
+</aside>
+
+<main class="main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>◆ Material de estudo · Soldado PM</span>
+  <span class="footer-dim">Atualizado por git pull · áudio com edge-tts</span>
+</footer>
+
+<script>
+const btn = document.getElementById('menuBtn');
+const drawer = document.getElementById('drawer');
+const overlay = document.getElementById('overlay');
+const closeBtn = document.getElementById('closeBtn');
+function openMenu() {
+  drawer.classList.add('open');
+  overlay.classList.add('show');
+  btn.classList.add('active');
+  btn.setAttribute('aria-expanded', 'true');
+}
+function closeMenu() {
+  drawer.classList.remove('open');
+  overlay.classList.remove('show');
+  btn.classList.remove('active');
+  btn.setAttribute('aria-expanded', 'false');
+}
+btn.addEventListener('click', () =>
+  drawer.classList.contains('open') ? closeMenu() : openMenu());
+closeBtn.addEventListener('click', closeMenu);
+overlay.addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+</script>
+</body>
+</html>

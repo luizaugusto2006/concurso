@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Início{% endblock %}
+{% block content %}
+<section class="hero">
+  <span class="hero-badge">PLANO DE ESTUDOS · 2026</span>
+  <h1 class="hero-title">SOLDADO <span class="grad">PM</span></h1>
+  <p class="hero-sub">Material completo, resumos, exercícios resolvidos,
+  simulados e audiobooks — tudo em um só lugar.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#materias">Começar a estudar</a>
+    <a class="btn btn-ghost" href="/audiobooks/">🎧 Ouvir audiobooks</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>10</b><span>matérias</span></div>
+    <div class="stat"><b>26</b><span>arquivos</span></div>
+    <div class="stat"><b>22</b><span>audiobooks</span></div>
+    <div class="stat"><b>4h30</b><span>de áudio</span></div>
+  </div>
+</section>
+
+<h2 class="section-title" id="materias">Matérias</h2>
+<div class="grid">
+  {% for c in cards %}
+  <a class="card" href="/materia/{{ c.folder }}/">
+    <div class="card-icon">{{ c.icone }}</div>
+    <h3>{{ c.nome }}</h3>
+    <p>{{ c.resumo }}</p>
+    <span class="card-meta">{{ c.n_arquivos }} arquivo{{ 's' if c.n_arquivos != 1 }} →</span>
+  </a>
+  {% endfor %}
+</div>
+
+<section class="cta-band">
+  <div>
+    <h2>Estude ouvindo</h2>
+    <p>Resumos e exercícios em áudio para revisar no caminho.</p>
+  </div>
+  <a class="btn btn-primary" href="/audiobooks/">Ver audiobooks</a>
+</section>
+{% endblock %}

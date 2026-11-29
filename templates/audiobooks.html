@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Audiobooks{% endblock %}
+{% block content %}
+<nav class="crumb"><a href="/">Início</a> <span>›</span> Audiobooks</nav>
+<header class="page-head">
+  <span class="page-icon">🎧</span>
+  <div>
+    <h1>Audiobooks</h1>
+    <p>Resumos e exercícios em áudio (voz pt-BR). Dê play direto no navegador
+    ou baixe o MP3.</p>
+  </div>
+</header>
+
+{% for g in grupos %}
+<section class="audio-group">
+  <h2 class="section-title">{{ g.materia.icone }} {{ g.materia.nome }}</h2>
+  <div class="audio-list">
+    {% for f in g.faixas %}
+    <div class="audio-card">
+      <div class="audio-info">
+        <b>{{ f.nome }}</b>
+        <span>{{ '%.1f' | format(f.tamanho / 1024 / 1024) }} MB</span>
+      </div>
+      <audio controls preload="none" src="{{ f.url }}"></audio>
+      <a class="dl" href="{{ f.url }}" download>⬇ baixar</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

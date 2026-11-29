@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+audiobooks/_tmp_chunks/
+Thumbs.db
+.DS_Store
