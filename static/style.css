@@ -438,6 +438,11 @@ img { max-width: 100%; }
   padding: 3px 8px;
   border-radius: 6px;
 }
+.file-badge.learn {
+  color: var(--accent2);
+  border-color: rgba(56, 189, 248, .45);
+  background: rgba(56, 189, 248, .1);
+}
 .file-name { font-weight: 500; }
 .file-go { margin-left: auto; color: var(--muted); font-size: .85rem; }
 .file-row:hover .file-go { color: var(--accent); }

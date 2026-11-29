@@ -302,6 +302,7 @@ def _titulo_arquivo(stem: str) -> str:
         "Exercicios Resolvidos": "Exercícios Resolvidos",
         "Para Resolver": "Para Resolver",
         "Resumo e Questoes": "Resumo e Questões",
+        "Aprenda do Zero": "Aprenda do Zero",
     }
     return acentos.get(nome, nome.title())
 

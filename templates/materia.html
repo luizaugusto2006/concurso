@@ -9,10 +9,11 @@
     <p>{{ materia.resumo }}</p>
   </div>
 </header>
+<p style="margin:0 0 18px;color:var(--muted);font-size:.92rem;">💡 <strong style="color:var(--text)">Como estudar:</strong> comece por <span style="color:var(--accent2)">Aprenda do Zero</span>, depois leia o Resumo, faça os Exercícios Resolvidos e finalize com Para Resolver.</p>
 <div class="file-list">
   {% for a in arquivos %}
   <a class="file-row" href="/{{ concurso.slug }}/materia/{{ materia.folder }}/{{ a.arquivo }}/">
-    <span class="file-badge">MD</span>
+    <span class="file-badge {{ 'learn' if a.arquivo.startswith('00_') else '' }}">{{ 'APRENDA' if a.arquivo.startswith('00_') else 'MD' }}</span>
     <span class="file-name">{{ a.nome }}</span>
     <span class="file-go">abrir →</span>
   </a>
