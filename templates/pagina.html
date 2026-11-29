@@ -7,6 +7,7 @@
   <a href="/{{ concurso.slug }}/materia/{{ materia.folder }}/">{{ materia.nome }}</a> <span>›</span>
   {{ titulo }}
 </nav>
+<div style="margin-bottom:12px"><label class="done-check"><input type="checkbox" id="donePage" data-key="{{ rel_key }}"> Marcar esta aula como concluída</label></div>
 <article class="prose">
   {{ html | safe }}
 </article>
@@ -22,4 +23,7 @@
   </a>
   {% endif %}
 </nav>
+<script>
+(function(){const LS='studyProgress'; function load(){try{return JSON.parse(localStorage.getItem(LS))||{done:{},answered:{}}}catch(e){return {done:{},answered:{}}}} function save(p){localStorage.setItem(LS,JSON.stringify(p)); fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{});} const cb=document.getElementById('donePage'); if(!cb) return; let p=load(); p.done=p.done||{}; cb.checked=!!p.done[cb.dataset.key]; cb.addEventListener('change',()=>{p.done[cb.dataset.key]=cb.checked; save(p);});})();
+</script>
 {% endblock %}

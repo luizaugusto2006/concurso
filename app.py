@@ -5,15 +5,18 @@ Flask + Markdown. Atualizar via git pull no PythonAnywhere.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 import markdown
-from flask import Flask, abort, render_template, send_from_directory
+from flask import Flask, abort, render_template, request, send_from_directory
 
 BASE_DIR = Path(__file__).resolve().parent
 AUDIO_DIR = BASE_DIR / "audiobooks"
 MATERIAIS_DIR = BASE_DIR
+DATA_DIR = BASE_DIR / "data"
+PROGRESS_FILE = DATA_DIR / "progress.json"
 
 app = Flask(__name__)
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
@@ -259,6 +262,39 @@ MATERIAIS = [
 ]
 MATERIAIS_MAP = {m["slug"]: m for m in MATERIAIS}
 
+CRONOGRAMAS = {
+    "soldado-pmerj": {
+        "30": [("Sem 1", "Português + Matemática", "Gramática base, leitura, porcentagem/regra de três"), ("Sem 2", "RLM + Informática", "Proposições, tabelas-verdade, Windows/Office/segurança"), ("Sem 3", "Constitucional + Administrativo + Penal", "Art.5º/37/144, atos, crimes e penas"), ("Sem 4", "Institucionais PM + Socorros + Simulados", "Revisão, 2 simulados, erros")],
+        "60": [("Sem 1-2", "Base: Português e Matemática", "2h/dia teoria + 30min exercícios"), ("Sem 3-4", "RLM e Informática", "Exercícios diários e revisão semanal"), ("Sem 5-6", "Direito (Const/Adm/Penal)", "Mapas mentais e questões"), ("Sem 7", "PM Institucional, Socorros, Atualidades", "Leitura + questões"), ("Sem 8", "Simulados e revisão dirigida", "Corrigir erros e refazer")],
+        "90": [("Mês 1", "Fundamentos", "Português, Matemática, RLM - aprender do zero + resumo"), ("Mês 2", "Direitos e Informática", "Constitucional, Adm, Penal, Informática"), ("Mês 3", "Específicas e desempenho", "PM, Socorros, Atualidades, simulados semanais")],
+    },
+    "bombeiro": {
+        "30": [("Sem 1", "Português + Matemática/RLM", "Base e exercícios"), ("Sem 2", "Constitucional + Penal Militar", "Art.5/37/144, CPM noções"), ("Sem 3", "Legislação CBM + APH/Combate", "Procedimentos e segurança"), ("Sem 4", "Atualidades/Informática + revisão", "Simulado e erros")],
+        "60": [("Sem 1-2", "Básicas", "Português e Mat/RLM"), ("Sem 3-4", "Direito", "Constitucional e Penal Militar"), ("Sem 5-6", "Específicas CBM", "Legislação, APH, combate a incêndio"), ("Sem 7-8", "Atualidades, Informática e simulados", "Revisão final")],
+        "90": [("Mês 1", "Básicas", "Aprenda do zero + exercícios"), ("Mês 2", "Direito e legislação", "CF, CPM, CBM"), ("Mês 3", "APH/Combate e simulados", "Prática e revisão")],
+    },
+    "policial-civil": {
+        "30": [("Sem 1", "Português + RLM + Informática", "Base rápida"), ("Sem 2", "Constitucional + Administrativo", "Artigos-chave e atos"), ("Sem 3", "Penal + Processual Penal", "Crimes, inquérito, prisões"), ("Sem 4", "Legislação Especial + simulados", "Drogas, armas, Maria da Penha")],
+        "60": [("Sem 1-2", "Básicas", "Português, RLM, Informática"), ("Sem 3-4", "Direito público", "Const e Adm"), ("Sem 5-6", "Penal e PP", "Teoria + prática"), ("Sem 7-8", "Leg. Especial e simulados", "Revisão dirigida")],
+        "90": [("Mês 1", "Básicas", "Fundamentos e exercícios"), ("Mês 2", "Direito", "Const, Adm, Penal, PP"), ("Mês 3", "Legislação especial e simulados", "Desempenho")],
+    },
+    "prf-nivel-medio": {
+        "30": [("Sem 1", "Português + Mat/RLM", "Gramática e cálculos"), ("Sem 2", "Informática + Ética/Cidadania", "Sistemas e conduta"), ("Sem 3", "CTB", "Infrações, penalidades, crimes"), ("Sem 4", "Const/Adm + revisão", "Simulados")],
+        "60": [("Sem 1-2", "Básicas", "Português e Mat/RLM"), ("Sem 3-4", "Info, Ética e Cidadania", "Questões"), ("Sem 5-6", "CTB", "Lei seca + questões"), ("Sem 7-8", "Const/Adm e simulados", "Revisão")],
+        "90": [("Mês 1", "Básicas", "Português, Mat/RLM"), ("Mês 2", "CTB e Informática", "Núcleo do edital"), ("Mês 3", "Ética/Const/Adm e simulados", "Revisão final")],
+    },
+    "prf-nivel-superior": {
+        "30": [("Sem 1", "Português + RLM + Informática", "Base"), ("Sem 2", "CTB + Penal/PP", "Trânsito e processo"), ("Sem 3", "Const + Adm + Leg. Especial/DH", "Leis-chave"), ("Sem 4", "Física/Ética/Geo + simulados", "Revisão")],
+        "60": [("Sem 1-2", "Básicas", "Português, RLM, Info"), ("Sem 3-4", "CTB e Penal/PP", "Peso alto"), ("Sem 5-6", "Const, Adm, Leg. Especial/DH", "Questões"), ("Sem 7-8", "Física/Ética/Geo e simulados", "Fechamento")],
+        "90": [("Mês 1", "Básicas e CTB", "Fundação"), ("Mês 2", "Direitos e Leg. Especial", "Núcleo jurídico"), ("Mês 3", "Complementares e simulados", "Desempenho")],
+    },
+    "pf": {
+        "30": [("Sem 1", "Português + RLM + Informática", "Base e segurança da informação"), ("Sem 2", "Const + Adm", "Artigos e atos"), ("Sem 3", "Penal + PP + Leg. Especial", "Leis penais"), ("Sem 4", "Contabilidade + simulados", "Balanço, DRE e revisão")],
+        "60": [("Sem 1-2", "Básicas", "Português, RLM, Info"), ("Sem 3-4", "Direito público", "Const e Adm"), ("Sem 5-6", "Penal, PP, Leg. Especial", "Núcleo policial"), ("Sem 7-8", "Contabilidade e simulados", "Revisão")],
+        "90": [("Mês 1", "Básicas e Info", "Fundação"), ("Mês 2", "Direito", "Const, Adm, Penal, PP"), ("Mês 3", "Leg. Especial, Contabilidade e simulados", "Desempenho")],
+    },
+}
+
 # ---------------------------------------------------------------------------
 # Planos de estudo — para adicionar um novo plano: crie o .md em planos/ e
 # adicione uma entrada aqui. A seção /planos/ lista tudo automaticamente.
@@ -345,6 +381,61 @@ def _ler_markdown(rel: str) -> tuple[str, str]:
     return _ler_markdown_arquivo((MATERIAIS_DIR / rel).resolve())
 
 
+def _load_progress() -> dict:
+    if not PROGRESS_FILE.exists():
+        return {"answered": {}, "done": {}}
+    try:
+        return json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"answered": {}, "done": {}}
+
+
+def _save_progress(data: dict) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    PROGRESS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _parse_gabarito(texto: str) -> dict[int, str]:
+    gab = {}
+    # tabela | Q | R | Q | R | ...
+    for row in re.finditer(r"\|\s*(\d+)\s*\|\s*([A-Ea-e])\s*\|", texto):
+        gab[int(row.group(1))] = row.group(2).upper()
+    # fallback: "1. A" ou "1 - A"
+    for m in re.finditer(r"(?m)^\s*(\d+)[\.\)\-:]\s*([A-Ea-e])\b", texto.split("GABARITO")[-1]):
+        gab.setdefault(int(m.group(1)), m.group(2).upper())
+    return gab
+
+
+def _parse_quiz(texto: str) -> list[dict]:
+    gab = _parse_gabarito(texto)
+    # corta gabarito
+    corpo = re.split(r"(?im)^#.*GABARITO|^##.*GABARITO|^\*\*GABARITO", texto)[0]
+    partes = re.split(r"(?m)^\*\*(\d+)\.\*\*\s*", corpo)
+    questoes = []
+    for i in range(1, len(partes), 2):
+        num = int(partes[i])
+        bloco = partes[i + 1].strip()
+        linhas = [l.rstrip() for l in bloco.splitlines() if l.strip()]
+        if not linhas:
+            continue
+        enunciado_linhas = []
+        opcoes = []
+        for l in linhas:
+            m = re.match(r"^([A-Ea-e])\)\s*(.+)", l.strip())
+            if m:
+                opcoes.append({"letra": m.group(1).upper(), "texto": m.group(2).strip()})
+            elif not opcoes:
+                enunciado_linhas.append(l.strip())
+        if not opcoes:
+            # opções na mesma linha
+            for m in re.finditer(r"([A-Ea-e])\)\s*([^A-Ea-e\)]+?)(?=\s+[A-Ea-e]\)|$)", bloco):
+                opcoes.append({"letra": m.group(1).upper(), "texto": m.group(2).strip()})
+        enunciado = " ".join(enunciado_linhas).strip()
+        if enunciado and opcoes:
+            questoes.append({"num": num, "enunciado": enunciado, "opcoes": opcoes, "correta": gab.get(num, "")})
+    return questoes
+
+
 def _cards_materias(concurso: dict) -> list[dict]:
     cards = []
     for m in concurso.get("materias", []):
@@ -368,8 +459,9 @@ def concurso(slug: str):
     if c is None:
         abort(404)
     cards = _cards_materias(c) if c.get("tem_conteudo") else []
+    cronos = CRONOGRAMAS.get(slug, {})
     return render_template("concurso.html", concurso=c, cards=cards,
-                           concursos=CONCURSOS)
+                           cronogramas=cronos, concursos=CONCURSOS)
 
 
 # compat: rotas antigas do PMERJ
@@ -422,9 +514,10 @@ def pagina(slug: str, folder: str, arquivo: str):
     anterior = arqs[idx - 1] if idx is not None and idx > 0 else None
     proximo = (arqs[idx + 1]
                if idx is not None and idx + 1 < len(arqs) else None)
+    rel_key = f"{slug}/{folder}/{arquivo}"
     return render_template("pagina.html", concurso=c, materia=m, titulo=titulo,
-                           html=html, arquivo=arquivo, anterior=anterior,
-                           proximo=proximo, concursos=CONCURSOS)
+                           html=html, arquivo=arquivo, rel_key=rel_key,
+                           anterior=anterior, proximo=proximo, concursos=CONCURSOS)
 
 
 @app.route("/audiobooks/")
@@ -463,6 +556,52 @@ def plano(slug: str):
     titulo, html = _ler_markdown(f"planos/{item['arquivo']}")
     return render_template("plano.html", plano=item, titulo=titulo, html=html,
                            planos=PLANOS, concursos=CONCURSOS)
+
+
+# ---------------------------------------------------------------------------
+# Quiz, progresso e revisão
+# ---------------------------------------------------------------------------
+@app.route("/api/progress", methods=["GET"])
+def api_progress_get():
+    return _load_progress()
+
+
+@app.route("/api/progress", methods=["POST"])
+def api_progress_post():
+    data = _load_progress()
+    body = request.get_json(force=True, silent=True) or {}
+    done = body.get("done") or {}
+    answered = body.get("answered") or {}
+    data.setdefault("done", {}).update(done)
+    ans = data.setdefault("answered", {})
+    for k, v in answered.items():
+        ans[k] = v  # mantém último estado; inclui acertos/erros
+    _save_progress(data)
+    return {"ok": True, "total_done": len([1 for v in data["done"].values() if v]),
+            "total_answered": len(data["answered"])}
+
+
+@app.route("/revisao/")
+def revisao():
+    return render_template("revisao.html", concursos=CONCURSOS)
+
+
+@app.route("/<slug>/quiz/<folder>/<arquivo>/")
+def quiz_page(slug: str, folder: str, arquivo: str):
+    c = CONCURSOS_MAP.get(slug)
+    if c is None or not re.fullmatch(r"[A-Za-z0-9_\-]+", arquivo):
+        abort(404)
+    mapa = {m["folder"]: m for m in c.get("materias", [])}
+    if folder not in mapa:
+        abort(404)
+    m = mapa[folder]
+    alvo = (_resolve_dir(c) / folder / f"{arquivo}.md").resolve()
+    texto = alvo.read_text(encoding="utf-8")
+    questoes = _parse_quiz(texto)
+    rel_key_base = f"{slug}/{folder}/{arquivo}"
+    return render_template("quiz.html", concurso=c, materia=m, arquivo=arquivo,
+                           questoes=questoes, rel_key_base=rel_key_base,
+                           concursos=CONCURSOS)
 
 
 # ---------------------------------------------------------------------------

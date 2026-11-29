@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Quiz · {{ materia.nome }}{% endblock %}
+{% block content %}
+<nav class="crumb"><a href="/">Início</a> <span>›</span> <a href="/{{ concurso.slug }}/">{{ concurso.nome }}</a> <span>›</span> <a href="/{{ concurso.slug }}/materia/{{ materia.folder }}/">{{ materia.nome }}</a> <span>›</span> Quiz</nav>
+<header class="page-head">
+  <span class="page-icon">📝</span>
+  <div>
+    <h1>Quiz interativo · {{ materia.nome }}</h1>
+    <p>Responda e veja a correção na hora. Erros ficam salvos em <a href="/revisao/">Revisão</a>.</p>
+  </div>
+</header>
+
+<div class="prose" id="quizRoot">
+  <p><strong id="quizScore">0</strong> respondidas · <strong id="quizHits">0</strong> acertos · <strong id="quizErrs">0</strong> erros</p>
+  {% for q in questoes %}
+  <div class="quiz-q" data-q="{{ q.num }}" data-correct="{{ q.correta }}" data-key="{{ rel_key_base }}#q{{ q.num }}">
+    <h3 style="margin-top:0">Questão {{ q.num }}</h3>
+    <p>{{ q.enunciado }}</p>
+    <div class="quiz-opts">
+      {% for o in q.opcoes %}
+      <label class="quiz-opt"><input type="radio" name="q{{ q.num }}" value="{{ o.letra }}"> <b>{{ o.letra }})</b> {{ o.texto }}</label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-ghost btn-sm quiz-check">Responder</button>
+    <div class="quiz-feedback"></div>
+  </div>
+  {% else %}
+  <p>Não consegui identificar questões automaticamente neste arquivo. Use a página normal de estudo.</p>
+  {% endfor %}
+</div>
+
+<script>
+(function(){
+  const LS='studyProgress';
+  function load(){try{return JSON.parse(localStorage.getItem(LS))||{done:{},answered:{}}}catch(e){return {done:{},answered:{}}}}
+  function save(p){localStorage.setItem(LS,JSON.stringify(p)); fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{});}
+  let p=load(); p.answered=p.answered||{}; p.done=p.done||{};
+  const qs=[...document.querySelectorAll('.quiz-q')];
+  function refreshScore(){let a=0,h=0,e=0; qs.forEach(q=>{const k=q.dataset.key, r=p.answered[k]; if(r){a++; if(r.correct)h++; else e++;}}); document.getElementById('quizScore').textContent=a; document.getElementById('quizHits').textContent=h; document.getElementById('quizErrs').textContent=e;}
+  qs.forEach(q=>{
+    const key=q.dataset.key, correct=q.dataset.correct;
+    const prev=p.answered[key];
+    if(prev){ q.querySelectorAll('input').forEach(i=>{i.disabled=true; if(i.value===prev.selected)i.checked=true;}); const fb=q.querySelector('.quiz-feedback'); fb.innerHTML = prev.correct ? `<p style="color:var(--accent)">✅ Correto! Resposta: ${correct}</p>` : `<p style="color:var(--danger)">❌ Você marcou ${prev.selected}. Correta: ${correct}</p>`; }
+    q.querySelector('.quiz-check').addEventListener('click',()=>{
+      const sel=q.querySelector('input:checked'); if(!sel){alert('Selecione uma alternativa.'); return;}
+      const ok=sel.value===correct; p.answered[key]={selected:sel.value, correct:ok, expected:correct, concurso:"{{ concurso.slug }}", materia:"{{ materia.nome }}", arquivo:"{{ arquivo }}", enunciado:q.querySelector('p').textContent};
+      save(p); q.querySelectorAll('input').forEach(i=>i.disabled=true); q.querySelector('.quiz-feedback').innerHTML = ok ? `<p style="color:var(--accent)">✅ Correto! Resposta: ${correct}</p>` : `<p style="color:var(--danger)">❌ Você marcou ${sel.value}. Correta: ${correct}. <a href="/revisao/">Ver revisão</a></p>`; refreshScore();
+    });
+  });
+  refreshScore();
+})();
+</script>
+{% endblock %}

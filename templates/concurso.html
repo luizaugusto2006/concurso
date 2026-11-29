@@ -15,6 +15,26 @@
 </header>
 
 {% if concurso.tem_conteudo %}
+<div class="cta-band" style="margin:0 0 24px;">
+  <div><h2>📊 Seu progresso</h2><p id="progText">Carregando progresso...</p><div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div></div>
+  <a class="btn btn-primary" href="/revisao/">🔁 Revisar erros</a>
+</div>
+{% endif %}
+
+{% if concurso.tem_conteudo %}
+<h2 class="section-title" id="cronograma">📅 Cronograma de estudo</h2>
+<div class="grid">
+  {% for dias, blocos in cronogramas.items() %}
+  <div class="card" style="cursor:default">
+    <span class="badge badge-on">{{ dias }} dias</span>
+    <h3 style="margin-top:12px">Plano {{ dias }} dias</h3>
+    <ul style="margin:10px 0 0 18px; color:var(--muted); font-size:.9rem;">
+      {% for b in blocos %}<li><b style="color:var(--text)">{{ b[0] }}:</b> {{ b[1] }} — {{ b[2] }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</div>
+
 <h2 class="section-title" id="materias">Matérias</h2>
 <div class="grid">
   {% for c in cards %}
@@ -46,4 +66,18 @@
   </div>
 </section>
 {% endif %}
+<script>
+(function(){
+  const LS='studyProgress'; function load(){try{return JSON.parse(localStorage.getItem(LS))||{done:{},answered:{}}}catch(e){return {done:{},answered:{}}}}
+  const p=load(); const prefix="{{ concurso.slug }}/";
+  const keys=Object.keys(p.done||{}).filter(k=>k.startsWith(prefix));
+  const done=keys.filter(k=>p.done[k]).length;
+  const ans=Object.entries(p.answered||{}).filter(([k,v])=>k.startsWith(prefix));
+  const errs=ans.filter(([k,v])=>!v.correct).length;
+  const total={{ cards|sum(attribute='n_arquivos') }}; const pct= total? Math.round(done*100/total):0;
+  const t=document.getElementById('progText'); const f=document.getElementById('progFill');
+  if(t) t.textContent = `${done}/${total} aulas concluídas (${pct}%) · ${errs} questões para revisar`;
+  if(f) f.style.width=pct+'%';
+})();
+</script>
 {% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Revisão de Erros{% endblock %}
+{% block content %}
+<nav class="crumb"><a href="/">Início</a> <span>›</span> Revisão</nav>
+<header class="page-head">
+  <span class="page-icon">🔁</span>
+  <div>
+    <h1>Revisão de Erros</h1>
+    <p>Questões que você errou ficam aqui para revisar. Progresso salvo neste dispositivo e no servidor local.</p>
+  </div>
+</header>
+
+<div class="prose">
+  <p><strong id="revTotal">0</strong> questões respondidas · <strong id="revErr">0</strong> para revisar · <strong id="revOk">0</strong> acertadas</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 20px;">
+    <button class="btn btn-ghost btn-sm" id="revFilterErr">Só erros</button>
+    <button class="btn btn-ghost btn-sm" id="revFilterAll">Todas</button>
+    <button class="btn btn-ghost btn-sm" id="revClear">Limpar progresso</button>
+  </div>
+  <div id="revList"></div>
+</div>
+
+<script>
+(function(){
+  const LS='studyProgress';
+  function load(){try{return JSON.parse(localStorage.getItem(LS))||{done:{},answered:{}}}catch(e){return {done:{},answered:{}}}}
+  function save(p){localStorage.setItem(LS,JSON.stringify(p)); fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{});}
+  let filter='err';
+  async function boot(){
+    try{const r=await fetch('/api/progress'); if(r.ok){const srv=await r.json(); const loc=load(); localStorage.setItem(LS, JSON.stringify({done:{...srv.done,...loc.done}, answered:{...srv.answered,...loc.answered}})); }}catch(e){}
+    render();
+  }
+  function render(){
+    const p=load(); const ans=Object.entries(p.answered||{}).map(([k,v])=>({k,...v}));
+    const errs=ans.filter(a=>!a.correct); const oks=ans.filter(a=>a.correct);
+    document.getElementById('revTotal').textContent=ans.length; document.getElementById('revErr').textContent=errs.length; document.getElementById('revOk').textContent=oks.length;
+    const list=(filter==='err'?errs:ans).sort((a,b)=> (a.correct===b.correct?0:a.correct?1:-1));
+    const root=document.getElementById('revList');
+    if(!list.length){root.innerHTML='<p>Nenhuma questão para revisar ainda. Faça um <b>Quiz</b> em "Para Resolver".</p>'; return;}
+    root.innerHTML=list.map(a=>`
+      <div class="quiz-q" style="border-left:4px solid ${a.correct?'var(--accent)':'var(--danger)'}">
+        <p><span class="badge ${a.correct?'badge-on':'badge-off'}">${a.correct?'ACERTOU':'ERROU'}</span> <b>${a.concurso||''}</b> · ${a.materia||''} · ${a.arquivo||''}</p>
+        <p>${a.enunciado||a.k}</p>
+        <p><b>Sua resposta:</b> ${a.selected||'-'} · <b>Correta:</b> ${a.expected||'-'}</p>
+        <button class="btn btn-ghost btn-sm" data-k="${a.k}">Marcar como revisada (remover)</button>
+      </div>`).join('');
+    root.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>{const p=load(); delete p.answered[b.dataset.k]; save(p); render();}));
+  }
+  document.getElementById('revFilterErr').onclick=()=>{filter='err';render();};
+  document.getElementById('revFilterAll').onclick=()=>{filter='all';render();};
+  document.getElementById('revClear').onclick=()=>{if(confirm('Limpar todo progresso deste dispositivo?')){localStorage.removeItem(LS); save({done:{},answered:{}}); render();}};
+  boot();
+})();
+</script>
+{% endblock %}

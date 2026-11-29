@@ -10,13 +10,28 @@
   </div>
 </header>
 <p style="margin:0 0 18px;color:var(--muted);font-size:.92rem;">💡 <strong style="color:var(--text)">Como estudar:</strong> comece por <span style="color:var(--accent2)">Aprenda do Zero</span>, depois leia o Resumo, faça os Exercícios Resolvidos e finalize com Para Resolver.</p>
-<div class="file-list">
+<div class="file-list" id="fileList">
   {% for a in arquivos %}
-  <a class="file-row" href="/{{ concurso.slug }}/materia/{{ materia.folder }}/{{ a.arquivo }}/">
-    <span class="file-badge {{ 'learn' if a.arquivo.startswith('00_') else '' }}">{{ 'APRENDA' if a.arquivo.startswith('00_') else 'MD' }}</span>
-    <span class="file-name">{{ a.nome }}</span>
-    <span class="file-go">abrir →</span>
-  </a>
+  <div class="file-row-wrap">
+    <a class="file-row" href="/{{ concurso.slug }}/materia/{{ materia.folder }}/{{ a.arquivo }}/">
+      <span class="file-badge {{ 'learn' if a.arquivo.startswith('00_') else '' }}">{{ 'APRENDA' if a.arquivo.startswith('00_') else 'MD' }}</span>
+      <span class="file-name">{{ a.nome }}</span>
+      <span class="file-go">abrir →</span>
+    </a>
+    <div class="file-actions">
+      <label class="done-check"><input type="checkbox" class="done-cb" data-key="{{ concurso.slug }}/{{ materia.folder }}/{{ a.arquivo }}"> Concluído</label>
+      {% if a.arquivo.startswith('03_') %}<a class="btn btn-ghost btn-sm" href="/{{ concurso.slug }}/quiz/{{ materia.folder }}/{{ a.arquivo }}/">📝 Quiz</a>{% endif %}
+    </div>
+  </div>
   {% endfor %}
 </div>
+<script>
+(function(){
+  const LS='studyProgress';
+  function load(){try{return JSON.parse(localStorage.getItem(LS))||{done:{},answered:{}}}catch(e){return {done:{},answered:{}}}}
+  function save(p){localStorage.setItem(LS,JSON.stringify(p)); fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{});}
+  let p=load(); p.done=p.done||{}; p.answered=p.answered||{};
+  document.querySelectorAll('.done-cb').forEach(cb=>{ const k=cb.dataset.key; cb.checked=!!p.done[k]; cb.addEventListener('change',()=>{p.done[k]=cb.checked; save(p);}); });
+})();
+</script>
 {% endblock %}
