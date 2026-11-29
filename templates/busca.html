@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Busca{% endblock %}
+{% block content %}
+<nav class="crumb"><a href="/">Início</a> <span>›</span> Busca</nav>
+<header class="page-head">
+  <span class="page-icon">🔎</span>
+  <div>
+    <h1>Busca no conteúdo</h1>
+    <p>Pesquise por tema, lei, artigo ou palavra-chave em todo o material.</p>
+  </div>
+</header>
+
+<div class="prose">
+  <form method="get" action="/busca/" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+    <input name="q" value="{{ q }}" placeholder="Ex.: habeas corpus, CTB art. 165, crase..." style="flex:1;min-width:220px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);">
+    <button class="btn btn-primary" type="submit">Buscar</button>
+  </form>
+
+  {% if q %}
+    <p><strong>{{ resultados|length }}</strong> resultado(s) para "<strong>{{ q }}</strong>".</p>
+    {% for r in resultados %}
+    <div class="quiz-q">
+      <h3 style="margin-top:0"><a href="{{ r.url }}">{{ r.titulo }}</a></h3>
+      <p style="color:var(--muted);font-size:.85rem">{{ r.arquivo }}</p>
+      <p>{{ r.trecho }}...</p>
+    </div>
+    {% else %}
+    <p>Nenhum resultado encontrado. Tente outro termo.</p>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

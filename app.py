@@ -64,6 +64,8 @@ MATERIAS_BOMBEIRO = [
      "resumo": "APH, triagem, incêndio, salvamento e prevenção."},
     {"folder": "07_Atualidades_Informatica", "nome": "Atualidades e Informática", "icone": "💻",
      "resumo": "Temas atuais, cidadania, Windows, Office e segurança digital."},
+    {"folder": "11_Simulados", "nome": "Simulados", "icone": "📝",
+     "resumo": "Simulados completos no estilo da prova."},
 ]
 
 MATERIAS_PC = [
@@ -83,6 +85,8 @@ MATERIAS_PC = [
      "resumo": "Inquérito, ação penal, provas e prisões."},
     {"folder": "08_Legislacao_Especial", "nome": "Legislação Especial", "icone": "🚔",
      "resumo": "Drogas, armas, crimes hediondos, Maria da Penha e ECA."},
+    {"folder": "11_Simulados", "nome": "Simulados", "icone": "📝",
+     "resumo": "Simulados completos no estilo da prova."},
 ]
 
 MATERIAS_PRF_MEDIO = [
@@ -98,6 +102,8 @@ MATERIAS_PRF_MEDIO = [
      "resumo": "CTB, infrações, crimes de trânsito e normas."},
     {"folder": "06_Direito_Constitucional_Administrativo", "nome": "Noções de Dir. Constitucional e Administrativo", "icone": "⚖️",
      "resumo": "CF/88, organização do Estado e atos administrativos."},
+    {"folder": "11_Simulados", "nome": "Simulados", "icone": "📝",
+     "resumo": "Simulados completos no estilo da prova."},
 ]
 
 MATERIAS_PRF_SUPERIOR = [
@@ -119,6 +125,8 @@ MATERIAS_PRF_SUPERIOR = [
      "resumo": "Crimes, inquérito, ação penal e prisões."},
     {"folder": "09_Legislacao_Especial_Direitos_Humanos", "nome": "Legislação Especial e Direitos Humanos", "icone": "📜",
      "resumo": "Drogas, desarmamento, abusos e direitos humanos."},
+    {"folder": "11_Simulados", "nome": "Simulados", "icone": "📝",
+     "resumo": "Simulados completos no estilo da prova."},
 ]
 
 MATERIAS_PF = [
@@ -140,6 +148,8 @@ MATERIAS_PF = [
      "resumo": "Drogas, lavagem, armas, organizações criminosas e terrorismo."},
     {"folder": "09_Contabilidade", "nome": "Contabilidade Geral", "icone": "📊",
      "resumo": "Patrimônio, demonstrações e análise."},
+    {"folder": "11_Simulados", "nome": "Simulados", "icone": "📝",
+     "resumo": "Simulados completos no estilo da prova."},
 ]
 
 CONCURSOS = [
@@ -397,37 +407,47 @@ def _save_progress(data: dict) -> None:
 
 def _parse_gabarito(texto: str) -> dict[int, str]:
     gab = {}
-    # tabela | Q | R | Q | R | ...
-    for row in re.finditer(r"\|\s*(\d+)\s*\|\s*([A-Ea-e])\s*\|", texto):
-        gab[int(row.group(1))] = row.group(2).upper()
+    secao = texto.split("GABARITO")[-1] if "GABARITO" in texto.upper() else texto
+    # tabelas: suporta múltiplas colunas (Q|R|Q|R...)
+    for linha in secao.splitlines():
+        if "|" not in linha:
+            continue
+        celulas = [c.strip() for c in linha.strip().strip("|").split("|")]
+        nums = [int(c) for c in celulas if re.fullmatch(r"\d+", c)]
+        letras = [c.upper() for c in celulas if re.fullmatch(r"[A-Ea-e]", c)]
+        if nums and len(nums) == len(letras):
+            for n, l in zip(nums, letras):
+                gab[n] = l
     # fallback: "1. A" ou "1 - A"
-    for m in re.finditer(r"(?m)^\s*(\d+)[\.\)\-:]\s*([A-Ea-e])\b", texto.split("GABARITO")[-1]):
-        gab.setdefault(int(m.group(1)), m.group(2).upper())
+    if not gab:
+        for m in re.finditer(r"(?m)^\s*(\d+)[\.\)\-:]\s*([A-Ea-e])\b", secao):
+            gab.setdefault(int(m.group(1)), m.group(2).upper())
     return gab
 
 
 def _parse_quiz(texto: str) -> list[dict]:
     gab = _parse_gabarito(texto)
-    # corta gabarito
     corpo = re.split(r"(?im)^#.*GABARITO|^##.*GABARITO|^\*\*GABARITO", texto)[0]
-    partes = re.split(r"(?m)^\*\*(\d+)\.\*\*\s*", corpo)
+    # formato 1: **1.** enunciado / formato 2: **QUESTÃO 1 — ...** ou **QUESTÃO 1**
+    partes = re.split(r"(?im)^\*\*(?:QUEST[ÃA]O\s*)?(\d+)[\.\)\-–—:\*]*\s*(.*)$", corpo)
     questoes = []
-    for i in range(1, len(partes), 2):
+    # split yields [pre, num, restOfTitleLine, block, num, rest, block, ...]
+    i = 1
+    while i + 2 <= len(partes):
         num = int(partes[i])
-        bloco = partes[i + 1].strip()
+        titulo_linha = partes[i + 1].replace("*", "").strip(" -–—:")
+        bloco = partes[i + 2]
+        i += 3
         linhas = [l.rstrip() for l in bloco.splitlines() if l.strip()]
-        if not linhas:
-            continue
-        enunciado_linhas = []
+        enunciado_linhas = [titulo_linha] if titulo_linha else []
         opcoes = []
         for l in linhas:
             m = re.match(r"^([A-Ea-e])\)\s*(.+)", l.strip())
             if m:
                 opcoes.append({"letra": m.group(1).upper(), "texto": m.group(2).strip()})
-            elif not opcoes:
+            elif not opcoes and not l.startswith("---") and not l.startswith("#"):
                 enunciado_linhas.append(l.strip())
         if not opcoes:
-            # opções na mesma linha
             for m in re.finditer(r"([A-Ea-e])\)\s*([^A-Ea-e\)]+?)(?=\s+[A-Ea-e]\)|$)", bloco):
                 opcoes.append({"letra": m.group(1).upper(), "texto": m.group(2).strip()})
         enunciado = " ".join(enunciado_linhas).strip()
@@ -584,6 +604,99 @@ def api_progress_post():
 @app.route("/revisao/")
 def revisao():
     return render_template("revisao.html", concursos=CONCURSOS)
+
+
+# ---------------------------------------------------------------------------
+# Busca global
+# ---------------------------------------------------------------------------
+def _url_para_arquivo(path: Path) -> str | None:
+    try:
+        rel = path.resolve().relative_to(MATERIAIS_DIR.resolve()).as_posix()
+    except Exception:
+        return None
+    partes = rel.split("/")
+    if partes[0] == "concursos" and len(partes) >= 4:
+        slug, pasta, arq = partes[1], partes[2], Path(partes[3]).stem
+        return f"/{slug}/materia/{pasta}/{arq}/"
+    if partes[0] == "material" and len(partes) >= 3:
+        vaga = partes[1]
+        arq = Path(partes[2]).stem
+        mat = MATERIAIS_MAP.get(vaga)
+        if mat:
+            t = next((x for x in mat["topicos"] if x["arquivo"] == Path(partes[2]).name), None)
+            if t:
+                return f"/material/{vaga}/{t['slug']}/"
+    if partes[0] == "planos" and len(partes) >= 2:
+        slug = Path(partes[1]).stem
+        p = next((x for x in PLANOS if Path(x["arquivo"]).stem == slug), None)
+        if p:
+            return f"/planos/{p['slug']}/"
+    if len(partes) == 2 and re.match(r"^\d+_", partes[0]):
+        return f"/soldado-pmerj/materia/{partes[0]}/{Path(partes[1]).stem}/"
+    if partes[0] == "11_Simulados" and len(partes) == 2:
+        return f"/soldado-pmerj/materia/11_Simulados/{Path(partes[1]).stem}/"
+    return None
+
+
+@app.route("/busca/")
+def busca():
+    q = (request.args.get("q") or "").strip()
+    resultados = []
+    if len(q) >= 2:
+        ql = q.lower()
+        for md in MATERIAIS_DIR.rglob("*.md"):
+            rp = md.as_posix()
+            if "/data/" in rp or "/.git/" in rp or "/__pycache__/" in rp:
+                continue
+            try:
+                texto = md.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                continue
+            if ql not in texto.lower():
+                continue
+            url = _url_para_arquivo(md)
+            if not url:
+                continue
+            idx = texto.lower().find(ql)
+            ini = max(0, idx - 120)
+            fim = min(len(texto), idx + 180)
+            trecho = texto[ini:fim].replace("\n", " ").strip()
+            trecho = re.sub(r"\s+", " ", trecho)
+            titulo = re.search(r"(?m)^#\s+(.+)$", texto)
+            resultados.append({"titulo": titulo.group(1).strip() if titulo else md.stem, "url": url, "trecho": trecho, "arquivo": md.relative_to(MATERIAIS_DIR).as_posix()})
+            if len(resultados) >= 40:
+                break
+    return render_template("busca.html", q=q, resultados=resultados, concursos=CONCURSOS)
+
+
+# ---------------------------------------------------------------------------
+# Edital / banca
+# ---------------------------------------------------------------------------
+@app.route("/edital/", methods=["GET", "POST"])
+def edital():
+    relatorio = None
+    if request.method == "POST":
+        texto = (request.form.get("edital") or "").strip()
+        slug = request.form.get("concurso") or ""
+        banca = (request.form.get("banca") or "").strip()
+        c = CONCURSOS_MAP.get(slug)
+        if c and texto:
+            tl = texto.lower()
+            cobertas, faltando = [], []
+            for m in c.get("materias", []):
+                nome = m["nome"].lower()
+                palavras = [p for p in re.split(r"\W+", nome) if len(p) > 3]
+                achou = any(p in tl for p in palavras) or nome in tl
+                (cobertas if achou else faltando).append(m["nome"])
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            (DATA_DIR / "editais").mkdir(parents=True, exist_ok=True)
+            from datetime import datetime
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            (DATA_DIR / "editais" / f"{stamp}-{slug}.json").write_text(
+                json.dumps({"concurso": slug, "banca": banca, "texto": texto[:20000], "cobertas": cobertas, "faltando": faltando}, ensure_ascii=False, indent=2),
+                encoding="utf-8")
+            relatorio = {"concurso": c, "banca": banca, "cobertas": cobertas, "faltando": faltando, "total": len(c.get("materias", []))}
+    return render_template("edital.html", concursos=CONCURSOS, relatorio=relatorio)
 
 
 @app.route("/<slug>/quiz/<folder>/<arquivo>/")

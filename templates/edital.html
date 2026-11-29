@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Análise de Edital{% endblock %}
+{% block content %}
+<nav class="crumb"><a href="/">Início</a> <span>›</span> Edital / Banca</nav>
+<header class="page-head">
+  <span class="page-icon">📋</span>
+  <div>
+    <h1>Análise de Edital / Banca</h1>
+    <p>Cole o edital ou tópicos do edital. O sistema compara com as matérias cadastradas e aponta cobertura e lacunas.</p>
+  </div>
+</header>
+
+<div class="prose">
+  <form method="post" action="/edital/">
+    <label><b>Concurso</b></label><br>
+    <select name="concurso" style="width:100%;max-width:420px;padding:10px;margin:6px 0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);">
+      {% for c in concursos %}<option value="{{ c.slug }}">{{ c.nome }}</option>{% endfor %}
+    </select><br>
+    <label><b>Banca (opcional)</b></label><br>
+    <input name="banca" placeholder="Ex.: FGV, Cebraspe, VUNESP" style="width:100%;max-width:420px;padding:10px;margin:6px 0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);"><br>
+    <label><b>Texto do edital / conteúdo programático</b></label><br>
+    <textarea name="edital" rows="12" style="width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);" placeholder="Cole aqui o conteúdo programático..."></textarea>
+    <button class="btn btn-primary" type="submit">Analisar</button>
+  </form>
+</div>
+
+{% if relatorio %}
+<div class="prose" style="margin-top:20px;">
+  <h2>Resultado — {{ relatorio.concurso.nome }} {% if relatorio.banca %}({{ relatorio.banca }}){% endif %}</h2>
+  <p><strong>{{ relatorio.cobertas|length }}/{{ relatorio.total }}</strong> matérias com indício de cobertura no texto do edital.</p>
+  <h3>✅ Cobertas</h3>
+  <ul>{% for m in relatorio.cobertas %}<li>{{ m }}</li>{% else %}<li>Nenhuma identificada automaticamente.</li>{% endfor %}</ul>
+  <h3>⚠️ Possíveis lacunas (não encontradas no texto)</h3>
+  <ul>{% for m in relatorio.faltando %}<li>{{ m }}</li>{% else %}<li>Nenhuma lacuna detectada por palavra-chave.</li>{% endfor %}</ul>
+  <p style="color:var(--muted);font-size:.9rem">Análise automática por palavras-chave. Revise manualmente o edital para confirmar pesos, itens específicos e legislação exigida pela banca.</p>
+</div>
+{% endif %}
+{% endblock %}
