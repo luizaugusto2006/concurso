@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Material de Estudo{% endblock %} · Concurso PM</title>
+<title>{% block title %}Material de Estudo{% endblock %} · Concursos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -17,7 +17,7 @@
   </button>
   <a class="brand" href="/">
     <span class="brand-mark">◆</span>
-    <span class="brand-text">CONCURSO<span class="brand-accent">//</span>PM</span>
+    <span class="brand-text"><span class="brand-accent">//</span>CONCURSOS<span class="brand-accent">//</span></span>
   </a>
   <nav class="top-links">
     <a href="/">Início</a>
@@ -29,7 +29,7 @@
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Menu lateral">
   <div class="drawer-head">
-    <span class="drawer-logo">◆ CONCURSO<span class="brand-accent">//</span>PM</span>
+    <span class="drawer-logo">◆ <span class="brand-accent">//</span>CONCURSOS<span class="brand-accent">//</span></span>
     <button class="drawer-close" id="closeBtn" aria-label="Fechar menu">✕</button>
   </div>
 
@@ -57,13 +57,13 @@
     <p class="drawer-label">Concursos</p>
     {% for con in concursos %}
       {% if con.status == "ativo" %}
-      <a href="/" class="drawer-link drawer-concurso ativo">
+      <a href="/{{ con.slug }}/" class="drawer-link drawer-concurso ativo">
         <span>{{ con.nome }}</span><span class="badge badge-on">{{ con.tag }}</span>
       </a>
       {% else %}
-      <span class="drawer-link drawer-concurso off">
+      <a href="/{{ con.slug }}/" class="drawer-link drawer-concurso off">
         <span>{{ con.nome }}</span><span class="badge badge-off">{{ con.tag }}</span>
-      </span>
+      </a>
       {% endif %}
     {% endfor %}
   </nav>
@@ -76,7 +76,7 @@
 </main>
 
 <footer class="footer">
-  <span>◆ Material de estudo · Soldado PM</span>
+  <span>◆ <span style="color:var(--accent)">//</span>CONCURSOS<span style="color:var(--accent)">//</span> · Material de estudo</span>
   <span class="footer-dim">Atualizado por git pull · áudio com edge-tts</span>
 </footer>
 

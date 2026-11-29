@@ -349,6 +349,13 @@ img { max-width: 100%; }
 .card h3 { font-family: var(--font-head); font-size: 1.05rem; margin-bottom: 6px; }
 .card-vaga { font-size: .78rem; color: var(--accent2); margin-bottom: 4px; }
 .card p { color: var(--muted); font-size: .88rem; min-height: 42px; }
+.card-off { opacity: .55; }
+.card-off:hover {
+  transform: none;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.card-off:hover::before { opacity: 0; }
 .card-meta {
   display: inline-block;
   margin-top: 12px;

@@ -21,30 +21,50 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 MD_EXTS = ["tables", "toc", "fenced_code", "sane_lists", "nl2br"]
 
 # ---------------------------------------------------------------------------
-# Concursos — para adicionar outro depois: nova entrada aqui + nova pasta de
-# matérias + (opcional) rota própria. O primeiro fica como home.
+# Concursos exibidos nos cards da home. Para adicionar: nova entrada aqui +
+# (opcional) pasta de matérias. Cards clicáveis abrem o plano de estudo.
 # ---------------------------------------------------------------------------
 CONCURSOS = [
     {
-        "slug": "soldado-pm",
-        "nome": "Soldado PM",
+        "slug": "soldado-pmerj",
+        "nome": "Soldado PMERJ",
         "status": "ativo",
         "tag": "2026",
-        "descricao": "Polícia Militar do Paraná — plano completo",
+        "descricao": "Material completo: resumos, exercícios resolvidos, "
+                     "simulados e audiobooks.",
+        "tem_conteudo": True,
     },
     {
-        "slug": "bombeiros",
-        "nome": "Bombeiro Civil",
+        "slug": "bombeiro",
+        "nome": "Bombeiro",
         "status": "em-breve",
         "tag": "em breve",
-        "descricao": "Preparação em andamento",
+        "descricao": "Preparação em andamento.",
+        "tem_conteudo": False,
     },
     {
         "slug": "policial-civil",
-        "nome": "Policial Civil",
+        "nome": "Polícia Civil",
         "status": "em-breve",
         "tag": "em breve",
-        "descricao": "Preparação em andamento",
+        "descricao": "Preparação em andamento.",
+        "tem_conteudo": False,
+    },
+    {
+        "slug": "prf",
+        "nome": "PRF",
+        "status": "em-breve",
+        "tag": "em breve",
+        "descricao": "Polícia Rodoviária Federal — em breve.",
+        "tem_conteudo": False,
+    },
+    {
+        "slug": "pf",
+        "nome": "PF",
+        "status": "em-breve",
+        "tag": "em breve",
+        "descricao": "Polícia Federal — em breve.",
+        "tem_conteudo": False,
     },
 ]
 
@@ -147,17 +167,31 @@ def _ler_markdown(rel: str) -> tuple[str, str]:
     return titulo, html
 
 
+def _cards_materias() -> list[dict]:
+    cards = []
+    for m in MATERIAS:
+        arqs = _arquivos_materia(m["folder"])
+        cards.append({**m, "arquivos": arqs, "n_arquivos": len(arqs)})
+    return cards
+
+
 # ---------------------------------------------------------------------------
 # Rotas
 # ---------------------------------------------------------------------------
 @app.route("/")
 def index():
-    cards = []
-    for m in MATERIAS:
-        arqs = _arquivos_materia(m["folder"])
-        cards.append({**m, "arquivos": arqs, "n_arquivos": len(arqs)})
-    return render_template("index.html", cards=cards, concursos=CONCURSOS,
-                           planos=PLANOS)
+    return render_template("index.html", concursos=CONCURSOS, planos=PLANOS)
+
+
+@app.route("/<slug>/")
+def concurso(slug: str):
+    """Plano de estudo do concurso (cards de matérias ou 'em breve')."""
+    c = next((x for x in CONCURSOS if x["slug"] == slug), None)
+    if c is None:
+        abort(404)
+    cards = _cards_materias() if c.get("tem_conteudo") else []
+    return render_template("concurso.html", concurso=c, cards=cards,
+                           concursos=CONCURSOS)
 
 
 @app.route("/materia/<folder>/")

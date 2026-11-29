@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ concurso.nome }}{% endblock %}
+{% block content %}
+<nav class="crumb">
+  <a href="/">Início</a> <span>›</span> {{ concurso.nome }}
+</nav>
+
+<header class="page-head">
+  <span class="page-icon">{% if concurso.tem_conteudo %}🎖️{% else %}🚧{% endif %}</span>
+  <div>
+    <span class="badge {% if concurso.status == 'ativo' %}badge-on{% else %}badge-off{% endif %}">{{ concurso.tag }}</span>
+    <h1 style="margin-top:8px">Plano de Estudo · {{ concurso.nome }}</h1>
+    <p>{{ concurso.descricao }}</p>
+  </div>
+</header>
+
+{% if concurso.tem_conteudo %}
+<h2 class="section-title" id="materias">Matérias</h2>
+<div class="grid">
+  {% for c in cards %}
+  <a class="card" href="/materia/{{ c.folder }}/">
+    <div class="card-icon">{{ c.icone }}</div>
+    <h3>{{ c.nome }}</h3>
+    <p>{{ c.resumo }}</p>
+    <span class="card-meta">{{ c.n_arquivos }} arquivo{{ 's' if c.n_arquivos != 1 }} →</span>
+  </a>
+  {% endfor %}
+</div>
+
+<section class="cta-band">
+  <div>
+    <h2>Estude ouvindo</h2>
+    <p>Resumos e exercícios em áudio para revisar no caminho.</p>
+  </div>
+  <a class="btn btn-primary" href="/audiobooks/">Ver audiobooks</a>
+</section>
+{% else %}
+<section class="hero" style="padding-top:6vh">
+  <span class="hero-badge">EM BREVE</span>
+  <h1 class="hero-title">{{ concurso.nome }} <span class="grad">chega em breve</span></h1>
+  <p class="hero-sub">O material deste concurso está sendo preparado.
+  Enquanto isso, aproveite os planos de estudo e o material disponível.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="/planos/">📅 Planos de estudo</a>
+    <a class="btn btn-ghost" href="/">Voltar ao início</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
