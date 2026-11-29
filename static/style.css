@@ -347,6 +347,7 @@ img { max-width: 100%; }
 .card:hover::before { opacity: 1; }
 .card-icon { font-size: 1.8rem; margin-bottom: 10px; }
 .card h3 { font-family: var(--font-head); font-size: 1.05rem; margin-bottom: 6px; }
+.card-vaga { font-size: .78rem; color: var(--accent2); margin-bottom: 4px; }
 .card p { color: var(--muted); font-size: .88rem; min-height: 42px; }
 .card-meta {
   display: inline-block;

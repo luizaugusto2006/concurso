@@ -73,6 +73,7 @@
 ## 🌐 SITE E AUDIOBOOKS
 
 - **Site (Flask):** `python app.py` → http://localhost:5000 — tema futurista, menu hambúrguer com seção de concursos (Soldado PM ativo; novos concursos entram depois em `app.py` → `CONCURSOS`).
+- **Planos de estudo:** seção `/planos/` com opções para cada vaga (15/30/60 dias). Novos planos: crie o `.md` em `planos/` e adicione a entrada em `app.py` → `PLANOS`.
 - **Audiobooks:** 22 MP3s em `audiobooks/` (resumos + exercícios + 6 completos por matéria, voz `pt-BR-AntonioNeural`).
 - **Regenerar áudio:** `python tools/gerar_audiobooks.py` (usa edge-tts + ffmpeg; `--force` regenera tudo).
 - **Publicar:** `git push` no GitHub e `git pull` no console do PythonAnywhere.

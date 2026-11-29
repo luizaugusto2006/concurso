@@ -18,6 +18,19 @@
   </div>
 </section>
 
+<h2 class="section-title" id="planos">📅 Planos de estudo</h2>
+<div class="grid">
+  {% for p in planos %}
+  <a class="card" href="/planos/{{ p.slug }}/">
+    <span class="badge badge-on">{{ p.tag }}</span>
+    <h3 style="margin-top:12px">{{ p.nome }}</h3>
+    <p class="card-vaga">{{ p.vaga }}</p>
+    <p>{{ p.descricao }}</p>
+    <span class="card-meta">abrir plano →</span>
+  </a>
+  {% endfor %}
+</div>
+
 <h2 class="section-title" id="materias">Matérias</h2>
 <div class="grid">
   {% for c in cards %}

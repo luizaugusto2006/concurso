@@ -73,6 +73,40 @@ MATERIAS = [
 
 MATERIAS_MAP = {m["folder"]: m for m in MATERIAS}
 
+# ---------------------------------------------------------------------------
+# Planos de estudo — para adicionar um novo plano: crie o .md em planos/ e
+# adicione uma entrada aqui. A seção /planos/ lista tudo automaticamente.
+# ---------------------------------------------------------------------------
+PLANOS = [
+    {
+        "slug": "analista-dados-15-dias",
+        "nome": "Plano Express · 15 dias",
+        "vaga": "Michelin · Analista de Dados · Manaus",
+        "tag": "15 dias",
+        "descricao": "Para quem já tem base em dados: só o essencial para os "
+                     "testes online e a entrevista técnica.",
+        "arquivo": "analista-dados-15-dias.md",
+    },
+    {
+        "slug": "analista-dados-30-dias",
+        "nome": "Plano Focado · 30 dias",
+        "vaga": "Michelin · Analista de Dados · Manaus",
+        "tag": "30 dias",
+        "descricao": "2h por dia: SQL, Power BI, ágil e portfólio — do "
+                     "intermediário ao pronto.",
+        "arquivo": "analista-dados-30-dias.md",
+    },
+    {
+        "slug": "analista-dados-60-dias",
+        "nome": "Plano Completo · 60 dias",
+        "vaga": "Michelin · Analista de Dados · Manaus",
+        "tag": "60 dias",
+        "descricao": "Do zero: Python, estatística, SQL, Power BI e portfólio "
+                     "completo em 12 semanas.",
+        "arquivo": "analista-dados-60-dias.md",
+    },
+]
+
 
 def _titulo_arquivo(stem: str) -> str:
     """02_Exercicios_Resolvidos -> Exercícios Resolvidos"""
@@ -122,7 +156,8 @@ def index():
     for m in MATERIAS:
         arqs = _arquivos_materia(m["folder"])
         cards.append({**m, "arquivos": arqs, "n_arquivos": len(arqs)})
-    return render_template("index.html", cards=cards, concursos=CONCURSOS)
+    return render_template("index.html", cards=cards, concursos=CONCURSOS,
+                           planos=PLANOS)
 
 
 @app.route("/materia/<folder>/")
@@ -172,6 +207,21 @@ def audiobooks():
             grupos.append({"materia": m, "faixas": faixas})
     return render_template("audiobooks.html", grupos=grupos,
                            concursos=CONCURSOS)
+
+
+@app.route("/planos/")
+def planos_index():
+    return render_template("planos.html", planos=PLANOS, concursos=CONCURSOS)
+
+
+@app.route("/planos/<slug>/")
+def plano(slug: str):
+    item = next((p for p in PLANOS if p["slug"] == slug), None)
+    if item is None:
+        abort(404)
+    titulo, html = _ler_markdown(f"planos/{item['arquivo']}")
+    return render_template("plano.html", plano=item, titulo=titulo, html=html,
+                           planos=PLANOS, concursos=CONCURSOS)
 
 
 @app.route("/audio/<path:nome>")

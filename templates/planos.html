@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Planos de Estudo{% endblock %}
+{% block content %}
+<nav class="crumb"><a href="/">Início</a> <span>›</span> Planos de Estudo</nav>
+<header class="page-head">
+  <span class="page-icon">📅</span>
+  <div>
+    <h1>Planos de Estudo</h1>
+    <p>Escolha o ritmo que cabe na sua rotina. Cada plano tem cronograma
+    dia a dia, recursos gratuitos e checklist final.</p>
+  </div>
+</header>
+
+{% for vaga, itens in planos | groupby('vaga') %}
+<h2 class="section-title">🎯 {{ vaga }}</h2>
+<div class="grid">
+  {% for p in itens %}
+  <a class="card" href="/planos/{{ p.slug }}/">
+    <span class="badge badge-on">{{ p.tag }}</span>
+    <h3 style="margin-top:12px">{{ p.nome }}</h3>
+    <p>{{ p.descricao }}</p>
+    <span class="card-meta">abrir plano →</span>
+  </a>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

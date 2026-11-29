@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<nav class="crumb">
+  <a href="/">Início</a> <span>›</span>
+  <a href="/planos/">Planos de Estudo</a> <span>›</span>
+  {{ plano.nome }}
+</nav>
+
+<header class="page-head">
+  <span class="page-icon">📅</span>
+  <div>
+    <span class="badge badge-on">{{ plano.tag }}</span>
+    <h1 style="margin-top:8px">{{ titulo }}</h1>
+    <p>{{ plano.vaga }}</p>
+  </div>
+</header>
+
+<article class="prose">
+  {{ html | safe }}
+</article>
+
+<h2 class="section-title">Outros planos</h2>
+<div class="grid">
+  {% for p in planos if p.slug != plano.slug %}
+  <a class="card" href="/planos/{{ p.slug }}/">
+    <span class="badge badge-on">{{ p.tag }}</span>
+    <h3 style="margin-top:12px">{{ p.nome }}</h3>
+    <p>{{ p.descricao }}</p>
+    <span class="card-meta">abrir plano →</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
